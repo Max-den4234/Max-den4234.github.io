@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Maximilian-Den verkauft und entwickelt individuelle Discord-Bots mit JavaScript.">
+  <meta name="theme-color" content="#080808">
+  <title>Maximilian-Den — Discord Bots kaufen & entwickeln</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #080808;
+      --surface: #111111;
+      --border: #262626;
+      --text: #f5f5f5;
+      --muted: #858585;
+      --green: #63d98b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background-color: var(--background);
+      background-image: radial-gradient(#202020 0.7px, transparent 0.7px);
+      background-size: 19px 19px;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      width: min(1080px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      border-bottom: 1px solid #1c1c1c;
+      background: rgb(8 8 8 / 88%);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-decoration: none;
+    }
+
+    .brand span { color: var(--muted); font-weight: 500; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      align-items: center;
+      gap: clamp(48px, 10vw, 130px);
+      padding-block: 82px 76px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #a4a4a4;
+      font-size: 0.69rem;
+      font-weight: 750;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgb(99 217 139 / 45%);
+      content: "";
+    }
+
+    h1 {
+      margin: 14px 0 16px;
+      font-size: clamp(3.2rem, 8vw, 5.3rem);
+      line-height: 0.99;
+      letter-spacing: -0.075em;
+    }
+
+    h1 span { color: #888; }
+
+    .hero-copy {
+      max-width: 510px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.85;
+    }
+
+    .hero-copy strong {
+      color: #d5d5d5;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 17px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #101010;
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      border-color: #555;
+      background: #1b1b1b;
+    }
+
+    .button.primary {
+      border-color: #dedede;
+      background: #dedede;
+      color: #090909;
+    }
+
+    .button.primary:hover {
+      border-color: #fff;
+      background: #fff;
+    }
+
+    .bot-card,
+    .status-card,
+    .feature-card,
+    .about-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgb(17 17 17 / 94%);
+    }
+
+    .bot-card {
+      max-width: 510px;
+      margin-top: 22px;
+      padding: 16px;
+    }
+
+    .bot-card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bot-avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #343434;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #303030, #111);
+      color: #eee;
+    }
+
+    .bot-card-heading strong {
+      display: block;
+      font-size: 0.84rem;
+    }
+
+    .bot-card-heading small {
+      display: block;
+      color: #555;
+      font-size: 0.7rem;
+    }
+
+    .bot-label {
+      margin-left: auto;
+      color: #888;
+      font-size: 0.61rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .code-window {
+      overflow: hidden;
+      border: 1px solid #242424;
+      border-radius: 8px;
+      background: #090909;
+    }
+
+    .code-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 11px;
+      border-bottom: 1px solid #202020;
+      color: #777;
+      font-size: 0.65rem;
+    }
+
+    .code-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #454545;
+    }
+
+    .code-window code {
+      display: block;
+      overflow-x: auto;
+      padding: 13px 12px;
+      color: #a5a5a5;
+      font-family: Consolas, monospace;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .purple { color: #c5a5ff; }
+    .green { color: #a2d8a8; }
+
+    .status-card {
+      min-height: 340px;
+      padding: 20px;
+    }
+
+    .status-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #717171;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .status-heading::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgb(99 217 139 / 45%);
+      content: "";
+    }
+
+    .visual {
+      min-height: 214px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .status-divider {
+      height: 1px;
+      background: #252525;
+    }
+
+    .status-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 17px;
+      text-align: center;
+    }
+
+    .status-bottom strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .status-bottom span {
+      color: #666;
+      font-size: 0.62rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .bot-visual {
+      width: min(230px, 85%);
+      color: #aaa;
+      filter: drop-shadow(0 0 14px rgb(255 255 255 / 8%));
+    }
+
+    .section {
+      padding-block: 32px 36px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-kicker {
+      margin: 0 0 24px;
+      color: #686868;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin: -12px 0 27px;
+      color: var(--text);
+      font-size: clamp(1.7rem, 4vw, 2.2rem);
+      letter-spacing: -0.055em;
+      text-align: center;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      min-height: 166px;
+      padding: 20px;
+      transition: 160ms ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: #444;
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border: 1px solid #303030;
+      border-radius: 9px;
+      background: #171717;
+      color: #bdbdbd;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 5px;
+      font-size: 0.9rem;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: #777;
+      font-size: 0.78rem;
+      line-height: 1.7;
+    }
+
+    .about-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 23px;
+    }
+
+    .about-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .about-card p {
+      max-width: 650px;
+      margin: 0;
+      color: #858585;
+      font-size: 0.82rem;
+    }
+
+    .age-pill {
+      flex: 0 0 auto;
+      padding: 8px 11px;
+      border: 1px solid #303030;
+      border-radius: 999px;
+      color: #aaa;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .contact {
+      margin-block: 28px 60px;
+      padding: 30px 24px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: linear-gradient(120deg, #141414, #0d0d0d);
+      text-align: center;
+      scroll-margin-top: 80px;
+    }
+
+    .contact h2 {
+      margin: 0 0 7px;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      letter-spacing: -0.05em;
+    }
+
+    .contact p {
+      margin: 0 auto 18px;
+      color: #828282;
+      font-size: 0.85rem;
+    }
+
+    footer {
+      padding-block: 20px;
+      border-top: 1px solid #202020;
+      color: #626262;
+      font-size: 0.7rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-inner a {
+      color: #858585;
+      text-decoration: none;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding-block: 58px 44px;
+      }
+
+      .status-card { min-height: 290px; }
+      .visual { min-height: 170px; }
+      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .container { width: calc(100% - 30px); }
+      .nav { min-height: 52px; }
+      .nav-links { gap: 13px; }
+      .nav-links a { font-size: 0.61rem; }
+      .hero { padding-top: 48px; }
+      .features { grid-template-columns: 1fr; }
+      .feature-card { min-height: auto; }
+      .about-card { align-items: flex-start; flex-direction: column; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <nav class="nav container" aria-label="Hauptnavigation">
+      <a class="brand" href="#start">Maximilian<span>-Den</span></a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#discord">Discord</a>
+        <a href="#ueber-mich">Über mich</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container" id="start">
+      <div>
+        <div class="eyebrow">Discord Bot Developer</div>
+        <h1>Maximilian<span>-Den</span></h1>
+        <p class="hero-copy">
+          Ich entwickle und verkaufe <strong>Discord-Bots mit JavaScript</strong> —
+          von automatischen Übersetzungen und KI-Antworten bis hin zu
+          Moderations-Bots und individuellen Lösungen.
+        </p>
+
+        <div class="actions">
+          <a
+            class="button primary"
+            href="https://discord.gg/ZsGJXkT3xj"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Discord beitreten
+          </a>
+          <a class="button" href="#features">Bots ansehen</a>
+        </div>
+
+        <article class="bot-card">
+          <div class="bot-card-heading">
+            <div class="bot-avatar">⌘</div>
+            <div>
+              <strong>Individuelle Discord-Bots</strong>
+              <small>Entwicklung und Verkauf mit JavaScript</small>
+            </div>
+            <span class="bot-label">Verfügbar</span>
+          </div>
+
+          <div class="code-window">
+            <div class="code-title">
+              <span class="code-dot"></span>
+              <span class="code-dot"></span>
+              <span class="code-dot"></span>
+              <span style="margin-left: 5px;">bot.js</span>
+            </div>
+            <code>
+              <span class="purple">client</span>.on(<span class="green">"messageCreate"</span>, async (message) =&gt; { ... })
+            </code>
+          </div>
+        </article>
+      </div>
+
+      <aside class="status-card">
+        <div class="status-heading">Bots verfügbar</div>
+
+        <div class="visual">
+          <svg class="bot-visual" viewBox="0 0 240 180" role="img" aria-label="Bot Illustration">
+            <defs>
+              <linearGradient id="botGradient" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#f0f0f0"/>
+                <stop offset="100%" stop-color="#666"/>
+              </linearGradient>
+            </defs>
+            <path d="M120 19v18M112 19h16" stroke="#aaa" stroke-width="4" stroke-linecap="round"/>
+            <rect x="48" y="39" width="144" height="108" rx="24" fill="#161616" stroke="#555" stroke-width="2"/>
+            <rect x="62" y="54" width="116" height="77" rx="15" fill="#0b0b0b" stroke="#333"/>
+            <circle cx="91" cy="88" r="10" fill="url(#botGradient)"/>
+            <circle cx="149" cy="88" r="10" fill="url(#botGradient)"/>
+            <path d="M91 111c15 12 43 12 58 0" fill="none" stroke="#aaa" stroke-width="4" stroke-linecap="round"/>
+            <path d="M31 77H48M192 77h17M77 147v13M163 147v13" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="status-divider"></div>
+        <div class="status-bottom">
+          <div>
+            <strong>JavaScript</strong>
+            <span>Programmiersprache</span>
+          </div>
+          <div>
+            <strong>Zu verkaufen</strong>
+            <span>Discord-Bots</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section container" id="features">
+      <p class="section-kicker">Was ich entwickle und verkaufe</p>
+      <h2 class="section-title">Bots für deinen Server</h2>
+
+      <div class="features">
+        <article class="feature-card">
+          <div class="feature-icon">文</div>
+          <h3>Übersetzungs-Bots</h3>
+          <p>Nachrichten aus vielen Sprachen übersetzen und Sprachbarrieren im Server reduzieren.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">✦</div>
+          <h3>KI-Bots</h3>
+          <p>Ein Bot, der auf Nachrichten reagiert und Fragen intelligent beantworten kann.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">◈</div>
+          <h3>Moderations-Bots</h3>
+          <p>Moderation, Schutz vor Regelverstößen und Hilfsfunktionen für deinen Server.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⌘</div>
+          <h3>Individuelle Bots</h3>
+          <p>Ein Discord-Bot nach deinen Ideen, Anforderungen und Wünschen.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">⚙</div>
+          <h3>Automatisierung</h3>
+          <p>Wiederkehrende Aufgaben und Abläufe auf deinem Discord-Server automatisieren.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">＋</div>
+          <h3>Weitere Bots</h3>
+          <p>Du brauchst etwas anderes? Sprich mit mir über deinen Wunsch-Bot.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="ueber-mich">
+      <p class="section-kicker">Der Entwickler</p>
+      <div class="about-card">
+        <div>
+          <h3>Hi, ich bin Maximilian-Den.</h3>
+          <p>
+            Ich bin 15 Jahre alt und entwickle sowie verkaufe Discord-Bots mit JavaScript.
+            Ich biete verschiedene Lösungen und individuelle Projekte für Discord-Server an.
+          </p>
+        </div>
+        <span class="age-pill">15 Jahre · JavaScript</span>
+      </div>
+    </section>
+
+    <section class="contact container" id="discord">
+      <h2>Du willst einen Discord-Bot kaufen?</h2>
+      <p>Besuche meinen Discord-Server und erkundige dich nach verfügbaren Bots oder deinem Wunschprojekt.</p>
+      <a
+        class="button primary"
+        href="https://discord.gg/ZsGJXkT3xj"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Meinem Discord beitreten
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner container">
+      <span>© <span id="year"></span> Maximilian-Den · Discord Bot Developer</span>
+      <a href="https://discord.gg/ZsGJXkT3xj" target="_blank" rel="noopener noreferrer">
+        Discord-Server
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
